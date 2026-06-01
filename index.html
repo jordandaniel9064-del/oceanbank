@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com https://fonts.gstatic.com; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;">
+<title>OceanBank - Online Banking</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #003057; --navy-dark: #001f3f; --teal: #007a8c; --teal-light: #009eb5;
+    --gold: #c8992a; --gold-light: #e8b84b; --off: #f4f6f8; --white: #ffffff;
+    --text: #1a2533; --muted: #5a6a7a; --border: #d8e2ec; --green: #16a34a; --red: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', Arial, sans-serif; color: var(--text); background: var(--white); }
+  button { cursor: pointer; font-family: inherit; }
+  input, select, textarea { font-family: inherit; }
+
+  /* LAYOUT */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HEADER */
+  .site-header { background: var(--navy); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,.2); }
+  .site-header .inner { max-width: 1200px; margin: auto; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .logo-icon { width: 36px; height: 36px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 16px; }
+  .logo-text { font-size: 20px; font-weight: 700; color: white; }
+  .logo-text span { color: var(--teal-light); }
+  .topbar { background: var(--navy-dark); color: #aec4d8; font-size: 12px; display: flex; justify-content: flex-end; gap: 20px; padding: 6px 30px; }
+  .btn { padding: 9px 20px; border-radius: 7px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: .2s; display: inline-block; }
+  .btn-gold { background: var(--gold); color: white; }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,.4); }
+  .btn-outline:hover { background: rgba(255,255,255,.1); }
+  .btn-navy { background: var(--navy); color: white; }
+  .btn-navy:hover { background: var(--teal); }
+  .btn-block { width: 100%; display: block; padding: 12px; font-size: 15px; text-align: center; }
+  .btn-green { background: var(--green); color: white; }
+  .btn-red { background: var(--red); color: white; }
+  .btn-grey { background: #6b7280; color: white; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  /* HERO */
+  .hero { position: relative; height: 500px; display: flex; align-items: center; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(100deg, rgba(0,30,55,.85) 38%, rgba(0,100,130,.3)); }
+  .hero-content { position: relative; z-index: 2; max-width: 1200px; margin: auto; padding: 0 30px; color: white; }
+  .hero-tag { display: inline-block; background: var(--teal-light); color: white; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 11px; border-radius: 3px; margin-bottom: 14px; }
+  .hero-title { font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 700; line-height: 1.15; margin-bottom: 14px; max-width: 540px; }
+  .hero-sub { font-size: 16px; color: rgba(255,255,255,.85); max-width: 440px; line-height: 1.6; margin-bottom: 28px; }
+  .hero-btns { display: flex; gap: 12px; }
+  .hero-dots { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 10; }
+  .hero-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.4); cursor: pointer; transition: .3s; border: none; }
+  .hero-dot.active { background: white; width: 22px; border-radius: 4px; }
+
+  /* SECTIONS */
+  .section { padding: 56px 30px; }
+  .section-off { background: var(--off); }
+  .section-navy { background: var(--navy); color: white; }
+  .section-inner { max-width: 1200px; margin: auto; }
+  .section-label { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
+  .section-label-light { color: var(--teal-light); }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: var(--navy); margin-bottom: 28px; }
+  .section-title-light { color: white; }
+
+  /* PROMO CARDS */
+  .promo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .promo-card { background: white; border-radius: 12px; padding: 22px; border: 1px solid var(--border); transition: .25s; position: relative; overflow: hidden; }
+  .promo-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--teal), var(--teal-light)); }
+  .promo-card:hover { box-shadow: 0 8px 26px rgba(0,48,87,.1); transform: translateY(-2px); }
+  .promo-badge { display: inline-block; background: #fff3cd; color: #856404; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; margin-bottom: 8px; }
+  .promo-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+  .promo-rate { font-size: 24px; font-weight: 700; color: var(--teal); margin-bottom: 4px; }
+  .promo-apy { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .promo-detail { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+
+  /* WHY CARDS */
+  .why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .why-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 28px; }
+  .why-icon { width: 46px; height: 46px; border-radius: 10px; background: var(--teal); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 22px; }
+  .why-card-title { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700; color: white; margin-bottom: 10px; }
+  .why-card-body { font-size: 13.5px; color: rgba(255,255,255,.7); line-height: 1.7; }
+
+  /* CTA */
+  .cta-section { background: linear-gradient(100deg, var(--teal), var(--navy)); padding: 56px 30px; text-align: center; color: white; }
+  .cta-title { font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 700; margin-bottom: 12px; }
+  .cta-sub { font-size: 15px; opacity: .85; max-width: 440px; margin: 0 auto 24px; line-height: 1.6; }
+  .cta-btns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer { background: var(--navy-dark); color: rgba(255,255,255,.7); padding: 48px 30px 24px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 36px; padding-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 20px; }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: white; margin-bottom: 10px; }
+  .footer-logo span { color: var(--teal-light); }
+  .footer-about { font-size: 13px; line-height: 1.7; margin-bottom: 12px; }
+  .footer-routing { font-size: 11px; background: rgba(255,255,255,.07); padding: 7px 12px; border-radius: 5px; display: inline-block; }
+  .footer-col h4 { font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: rgba(255,255,255,.9); margin-bottom: 14px; }
+  .footer-col a { display: block; color: rgba(255,255,255,.55); text-decoration: none; font-size: 13px; padding: 3px 0; cursor: pointer; }
+  .footer-col a:hover { color: var(--teal-light); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 12px; flex-wrap: wrap; gap: 10px; }
+  .footer-badge { background: rgba(255,255,255,.07); border-radius: 5px; padding: 5px 11px; font-size: 11px; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,20,40,.6); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: white; border-radius: 14px; padding: 32px 34px; width: 440px; max-width: 100%; max-height: 90vh; overflow-y: auto; position: relative; }
+  .modal-close { position: absolute; top: 12px; right: 14px; font-size: 22px; background: none; border: none; cursor: pointer; color: var(--muted); line-height: 1; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+  /* FORMS */
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12.5px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 13px; border: 1.5px solid var(--border);
+    border-radius: 7px; font-size: 14px; outline: none; transition: .2s; font-family: inherit;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--teal); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-link { color: var(--teal); cursor: pointer; text-decoration: none; }
+  .form-link:hover { text-decoration: underline; }
+  .form-links-row { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 14px; }
+
+  /* ALERTS */
+  .alert { padding: 10px 13px; border-radius: 7px; font-size: 13px; margin-bottom: 12px; }
+  .alert-ok { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+  .alert-err { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+  .alert-warn { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+
+  /* OTP */
+  .otp-box { background: var(--off); border: 2px dashed var(--teal); border-radius: 10px; text-align: center; padding: 20px; margin: 14px 0; }
+  .otp-code { font-size: 42px; font-weight: 700; color: var(--navy); letter-spacing: 12px; }
+  .otp-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .otp-input { font-size: 22px !important; letter-spacing: 8px !important; text-align: center !important; }
+
+  /* DASHBOARD */
+  .dash-layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 64px); }
+  .dash-sidebar { background: var(--navy); padding: 24px 0; }
+  .dash-user-info { padding: 0 18px 20px; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 12px; }
+  .dash-avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; color: white; margin-bottom: 8px; }
+  .dash-user-name { font-size: 13.5px; font-weight: 600; color: white; }
+  .dash-user-type { font-size: 11.5px; color: rgba(255,255,255,.5); margin-top: 2px; }
+  .dash-status { display: inline-flex; align-items: center; font-size: 11px; padding: 3px 9px; border-radius: 10px; margin-top: 6px; font-weight: 600; }
+  .status-pending { background: rgba(200,153,42,.2); color: #e8b84b; }
+  .status-active { background: rgba(0,158,181,.2); color: #009eb5; }
+  .status-rejected { background: rgba(220,53,69,.2); color: #f87171; }
+  .dash-nav-item { display: flex; align-items: center; gap: 9px; padding: 10px 18px; color: rgba(255,255,255,.55); font-size: 13.5px; cursor: pointer; transition: .2s; }
+  .dash-nav-item:hover, .dash-nav-item.active { background: rgba(255,255,255,.08); color: white; }
+  .dash-main { background: var(--off); padding: 28px; }
+  .dash-section { display: none; }
+  .dash-section.active { display: block; }
+  .page-heading { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--navy); margin-bottom: 4px; }
+  .page-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 22px; }
+
+  /* BALANCE CARD */
+  .balance-card { background: linear-gradient(135deg, var(--navy), var(--teal)); border-radius: 16px; padding: 30px; color: white; margin-bottom: 20px; position: relative; overflow: hidden; }
+  .balance-card::after { content: ''; position: absolute; right: -30px; top: -30px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,.05); }
+  .balance-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; opacity: .7; margin-bottom: 8px; }
+  .balance-amount { font-family: 'Playfair Display', serif; font-size: 44px; font-weight: 700; margin-bottom: 6px; }
+  .balance-acc { font-size: 13px; opacity: .6; }
+
+  /* STAT CARDS */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-card { background: white; border-radius: 11px; padding: 18px; border: 1px solid var(--border); }
+  .stat-label { font-size: 10.5px; color: var(--muted); margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .stat-value { font-size: 22px; font-weight: 700; color: var(--navy); }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  .data-table th { background: var(--navy); color: white; font-size: 12px; font-weight: 600; padding: 11px 14px; text-align: left; letter-spacing: .5px; white-space: nowrap; }
+  .data-table td { padding: 11px 14px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--off); }
+  .table-wrap { overflow-x: auto; }
+
+  /* BADGES */
+  .badge { display: inline-flex; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
+  .badge-pending { background: #fff3cd; color: #856404; }
+  .badge-active { background: #d4edda; color: #155724; }
+  .badge-rejected { background: #f8d7da; color: #721c24; }
+  .badge-credit { background: #d4edda; color: #155724; }
+  .badge-debit { background: #f8d7da; color: #721c24; }
+  .amount-credit { color: var(--green); font-weight: 600; }
+  .amount-debit { color: var(--red); font-weight: 600; }
+
+  /* CARD */
+  .card { background: white; border-radius: 12px; padding: 24px; border: 1px solid var(--border); margin-bottom: 16px; }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 19px; color: var(--navy); margin-bottom: 16px; }
+
+  /* MESSAGES */
+  .msg-thread { display: flex; flex-direction: column; gap: 12px; max-height: 340px; overflow-y: auto; margin-bottom: 14px; }
+  .msg-bubble { max-width: 74%; padding: 11px 14px; border-radius: 11px; font-size: 13.5px; line-height: 1.5; }
+  .msg-bubble.from-customer { background: var(--off); align-self: flex-start; }
+  .msg-bubble.from-admin { background: var(--navy); color: white; align-self: flex-end; }
+  .msg-meta { font-size: 11px; opacity: .55; margin-top: 3px; }
+  .msg-row { display: flex; flex-direction: column; }
+  .msg-row.admin { align-items: flex-end; }
+  .msg-row.customer { align-items: flex-start; }
+
+  /* PROFILE GRID */
+  .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .profile-field { background: var(--off); border-radius: 8px; padding: 12px 14px; }
+  .profile-field .pf-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 3px; }
+  .profile-field .pf-value { font-size: 14px; color: var(--text); }
+
+  /* NOTIFICATIONS */
+  .notif-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); margin-top: 6px; flex-shrink: 0; }
+
+  /* ADMIN LOGIN */
+  .admin-login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, var(--navy-dark), var(--navy) 60%, var(--teal)); }
+  .admin-login-card { background: white; border-radius: 16px; padding: 44px 40px; width: 360px; max-width: 95vw; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+  .admin-badge { display: inline-block; background: var(--navy); color: white; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: 18px; }
+  .admin-logo { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--navy); margin-bottom: 4px; }
+  .admin-logo span { color: var(--teal); }
+
+  /* ADMIN PANEL */
+  .admin-layout { display: grid; grid-template-columns: 210px 1fr; min-height: calc(100vh - 62px); }
+  .admin-sidebar { background: var(--navy-dark); padding: 18px 0; }
+  .admin-nav-item { display: flex; align-items: center; gap: 9px; padding: 10px 20px; color: rgba(255,255,255,.55); font-size: 13px; cursor: pointer; transition: .2s; }
+  .admin-nav-item:hover, .admin-nav-item.active { background: rgba(255,255,255,.07); color: white; }
+  .admin-nav-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,.25); padding: 16px 20px 6px; }
+  .admin-main { padding: 26px; background: var(--off); }
+  .admin-page { display: none; }
+  .admin-page.active { display: block; }
+  .admin-header { background: var(--navy); height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; position: sticky; top: 0; z-index: 100; }
+  .admin-header-logo { font-family: 'Playfair Display', serif; font-size: 19px; color: white; }
+  .admin-header-logo span { color: var(--teal-light); }
+  .admin-header-badge { background: rgba(200,153,42,.2); color: var(--gold); font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+  .funds-panel { background: white; border-radius: 12px; padding: 26px; border: 1px solid var(--border); max-width: 480px; }
+  .reply-thread { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-bottom: 14px; }
+
+  @media(max-width: 768px) {
+    .topbar { display: none; }
+    .site-header .inner { padding: 0 16px; }
+    .dash-layout { grid-template-columns: 1fr; }
+    .dash-sidebar { display: none; }
+    .admin-layout { grid-template-columns: 1fr; }
+    .admin-sidebar { display: none; }
+    .why-grid { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero-title { font-size: 32px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== PUBLIC SITE ===== -->
+<div id="page-public" class="page active">
+  <div class="topbar">
+    <span>Locations</span><span>Promotions</span><span>Investor Relations</span><span>Contact</span>
+  </div>
+  <div class="site-header">
+    <div class="inner">
+      <div class="logo" onclick="showPage('public')">
+        <div class="logo-icon">O</div>
+        <div class="logo-text">Ocean<span>Bank</span></div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-outline" onclick="openModal('modal-login')">Login</button>
+        <button class="btn btn-gold" onclick="openModal('modal-register')">Open Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero" id="hero">
+    <div class="hero-bg" id="hero-bg" style="background:linear-gradient(135deg,#001f3f,#004060 50%,#003080)"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-tag" id="hero-tag">Personal Banking</div>
+      <div class="hero-title" id="hero-title">Your Financial Needs in Focus</div>
+      <div class="hero-sub" id="hero-sub">Achieve your goals with comprehensive, personalized banking solutions right in your community.</div>
+      <div class="hero-btns">
+        <button class="btn btn-gold" onclick="openModal('modal-register')">Open an Account</button>
+        <button class="btn btn-outline" onclick="openModal('modal-login')">Sign In</button>
+      </div>
+    </div>
+    <div class="hero-dots">
+      <button class="hero-dot active" onclick="setSlide(0)" id="dot-0"></button>
+      <button class="hero-dot" onclick="setSlide(1)" id="dot-1"></button>
+      <button class="hero-dot" onclick="setSlide(2)" id="dot-2"></button>
+    </div>
+  </div>
+
+  <!-- Promos -->
+  <section class="section section-off">
+    <div class="section-inner">
+      <div class="section-label">Current Offers</div>
+      <div class="section-title">Opportunities Just For You</div>
+      <div class="promo-grid">
+        <div class="promo-card">
+          <div class="promo-badge">Limited Time</div>
+          <div class="promo-name">4 Month CD</div>
+          <div class="promo-rate">3.92% APY</div>
+          <div class="promo-apy">3.85% Rate · IRA Eligible</div>
+          <div class="promo-detail">$5,000–$1,000,000 · New Money Required</div>
+          <button class="btn btn-navy btn-sm" onclick="openModal('modal-register')">Open Account</button>
+        </div>
+        <div class="promo-card">
+          <div class="promo-badge">Limited Time</div>
+          <div class="promo-name">6 Month CD</div>
+          <div class="promo-rate">3.85% APY</div>
+          <div class="promo-apy">3.78% Rate · IRA Eligible</div>
+          <div class="promo-detail">$5,000–$250,000 · New Money Required</div>
+          <button class="btn btn-navy btn-sm" onclick="openModal('modal-register')">Open Account</button>
+        </div>
+        <div class="promo-card">
+          <div class="promo-badge">Limited Time</div>
+          <div class="promo-name">11 Month CD</div>
+          <div class="promo-rate">3.72% APY</div>
+          <div class="promo-apy">3.66% Rate · IRA Eligible</div>
+          <div class="promo-detail">$5,000–$250,000 · New Money Required</div>
+          <button class="btn btn-navy btn-sm" onclick="openModal('modal-register')">Open Account</button>
+        </div>
+        <div class="promo-card">
+          <div class="promo-badge">Flexible</div>
+          <div class="promo-name">Money Market</div>
+          <div class="promo-rate">2.50% APY</div>
+          <div class="promo-apy">Tiered rates · Withdraw anytime</div>
+          <div class="promo-detail">$10,000 minimum for promotional rates</div>
+          <button class="btn btn-navy btn-sm" onclick="openModal('modal-register')">Open Account</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why -->
+  <section class="section section-navy">
+    <div class="section-inner">
+      <div class="section-label section-label-light">The OceanBank Difference</div>
+      <div class="section-title section-title-light">Banking Built Around You</div>
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-icon">🔒</div>
+          <div class="why-card-title">Bank-Level Security</div>
+          <div class="why-card-body">OTP verification on every signup and transfer. Your account is always protected with industry-standard security.</div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">📍</div>
+          <div class="why-card-title">Deep Local Roots</div>
+          <div class="why-card-body">Over 120 years serving communities. We understand your needs because we live them too.</div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🌍</div>
+          <div class="why-card-title">Community Impact</div>
+          <div class="why-card-body">Every account supports local causes. Banking that gives back to the people who matter most.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-section">
+    <div class="cta-title">Ready to Get Started?</div>
+    <div class="cta-sub">Join thousands of customers who trust OceanBank for their financial needs.</div>
+    <div class="cta-btns">
+      <button class="btn btn-gold" onclick="openModal('modal-register')">Open an Account</button>
+      <button class="btn btn-outline" onclick="openModal('modal-login')">Sign In</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="section-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">Ocean<span>Bank</span></div>
+          <div class="footer-about">Modern banking for everyone. Secure, fast, and built around your financial goals.</div>
+          <div class="footer-routing">Routing #231270353 · NMLS #409701</div>
+        </div>
+        <div class="footer-col">
+          <h4>Banking</h4>
+          <a>Personal</a><a>Business</a><a>Commercial</a><a>Treasury</a>
+        </div>
+        <div class="footer-col">
+          <h4>Help</h4>
+          <a onclick="openModal('modal-register')">Open Account</a>
+          <a onclick="openModal('modal-login')">Sign In</a>
+          <a onclick="openModal('modal-login')">Admin Panel</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>©2024 OceanBank N.A. · University Project Demo · Not a real financial institution</div>
+        <div class="footer-badge">🔒 For Educational Purposes Only</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== CUSTOMER DASHBOARD ===== -->
+<div id="page-dash" class="page">
+  <div class="site-header">
+    <div class="inner">
+      <div class="logo" onclick="showPage('public')">
+        <div class="logo-icon">O</div>
+        <div class="logo-text">Ocean<span>Bank</span></div>
+      </div>
+      <div style="color:rgba(255,255,255,.6);font-size:13px;">Customer Portal</div>
+      <button class="btn btn-outline" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="dash-layout">
+    <div class="dash-sidebar">
+      <div class="dash-user-info">
+        <div class="dash-avatar" id="d-avatar">J</div>
+        <div class="dash-user-name" id="d-name">John Doe</div>
+        <div class="dash-user-type" id="d-type">Personal Account</div>
+        <div class="dash-status" id="d-status">⏳ Pending</div>
+      </div>
+      <div class="dash-nav-item active" onclick="showDashTab(this,'tab-overview')">🏠 Overview</div>
+      <div class="dash-nav-item" onclick="showDashTab(this,'tab-transfer')">💸 Transfer</div>
+      <div class="dash-nav-item" onclick="showDashTab(this,'tab-transactions')">📋 Transactions</div>
+      <div class="dash-nav-item" onclick="showDashTab(this,'tab-notifications')">🔔 Notifications</div>
+      <div class="dash-nav-item" onclick="showDashTab(this,'tab-support')">💬 Support</div>
+      <div class="dash-nav-item" onclick="showDashTab(this,'tab-profile')">👤 My Profile</div>
+    </div>
+    <div class="dash-main">
+
+      <!-- Overview -->
+      <div id="tab-overview" class="dash-section active">
+        <div class="page-heading" id="d-greeting">Welcome back!</div>
+        <div class="page-sub">Here is your account summary.</div>
+        <div id="d-pending-note" class="alert alert-warn" style="display:none">⏳ Your account is pending admin approval. You will be notified once approved.</div>
+        <div id="d-rejected-note" class="alert alert-err" style="display:none">❌ Your account was not approved. Please contact support.</div>
+        <div class="balance-card">
+          <div class="balance-label">Available Balance</div>
+          <div class="balance-amount" id="d-balance">$0.00</div>
+          <div class="balance-acc" id="d-accnum">Account #000000</div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-label">Account Type</div><div class="stat-value" id="d-acctype">Personal</div></div>
+          <div class="stat-card"><div class="stat-label">Status</div><div class="stat-value" id="d-accstatus">Pending</div></div>
+          <div class="stat-card"><div class="stat-label">Transactions</div><div class="stat-value" id="d-txcount">0</div></div>
+          <div class="stat-card"><div class="stat-label">Member Since</div><div class="stat-value" id="d-since" style="font-size:14px">—</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Transactions</div>
+          <div id="d-recent-txns"><div style="color:var(--muted);font-size:14px;">No transactions yet.</div></div>
+        </div>
+      </div>
+
+      <!-- Transfer -->
+      <div id="tab-transfer" class="dash-section">
+        <div class="page-heading">Fund Transfer</div>
+        <div class="page-sub">Transfer money securely. An OTP code will be shown to confirm.</div>
+        <div class="card" style="max-width:480px">
+          <div id="tx-alert"></div>
+          <div id="tx-form">
+            <div class="form-group"><label>Recipient Account Number</label><input type="text" id="tx-to-acc" placeholder="Enter account number"></div>
+            <div class="form-group"><label>Recipient Name</label><input type="text" id="tx-to-name" placeholder="Full name of recipient"></div>
+            <div class="form-group"><label>Amount ($)</label><input type="number" id="tx-amount" placeholder="0.00" min="0.01" step="0.01"></div>
+            <div class="form-group"><label>Description</label><input type="text" id="tx-desc" placeholder="e.g. School fees, Rent..."></div>
+            <button class="btn btn-navy btn-block" onclick="initiateTransfer()">Generate OTP and Continue</button>
+          </div>
+          <div id="tx-otp-form" style="display:none">
+            <div class="otp-box">
+              <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Your Transfer OTP Code</div>
+              <div class="otp-code" id="tx-otp-display">000000</div>
+              <div class="otp-hint">Enter this code below to confirm your transfer</div>
+            </div>
+            <div class="form-group"><label>Enter OTP Code</label><input type="text" id="tx-otp-input" placeholder="000000" maxlength="6" class="otp-input"></div>
+            <button class="btn btn-navy btn-block" onclick="confirmTransfer()">Confirm Transfer</button>
+            <div style="text-align:center;margin-top:10px"><a class="form-link" onclick="cancelTransfer()">Cancel Transfer</a></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transactions -->
+      <div id="tab-transactions" class="dash-section">
+        <div class="page-heading">Transaction History</div>
+        <div class="page-sub">Your complete transaction history.</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th><th>Balance After</th></tr></thead>
+            <tbody id="txn-body"><tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted)">No transactions yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div id="tab-notifications" class="dash-section">
+        <div class="page-heading">Notifications</div>
+        <div class="page-sub">Your alerts and account updates.</div>
+        <div class="card" id="notif-list"><div style="color:var(--muted);text-align:center;padding:20px;font-size:14px">No notifications yet.</div></div>
+      </div>
+
+      <!-- Support -->
+      <div id="tab-support" class="dash-section">
+        <div class="page-heading">Customer Support</div>
+        <div class="page-sub">Send us a message and our team will reply.</div>
+        <div class="card">
+          <div class="card-title">Message Thread</div>
+          <div class="msg-thread" id="cust-msg-thread"><div style="color:var(--muted);font-size:14px;text-align:center;padding:14px">No messages yet.</div></div>
+          <div class="form-group"><textarea id="cust-msg-input" placeholder="Type your message..." rows="3"></textarea></div>
+          <button class="btn btn-navy btn-block" onclick="sendCustomerMessage()">Send Message</button>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div id="tab-profile" class="dash-section">
+        <div class="page-heading">My Profile</div>
+        <div class="page-sub">Your account details and settings.</div>
+        <div class="card">
+          <div class="card-title">Account Information</div>
+          <div class="profile-grid" id="profile-grid"></div>
+        </div>
+        <div class="card" style="max-width:400px">
+          <div class="card-title">Update Contact Info</div>
+          <div id="profile-alert"></div>
+          <div class="form-group"><label>Phone Number</label><input type="tel" id="up-phone" placeholder="Your phone number"></div>
+          <div class="form-group"><label>Address</label><input type="text" id="up-addr" placeholder="Your address"></div>
+          <button class="btn btn-navy btn-block" onclick="updateProfile()">Save Changes</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN PAGE ===== -->
+<div id="page-admin" class="page">
+  <!-- Admin Login -->
+  <div id="admin-login" class="admin-login-page">
+    <div class="admin-login-card">
+      <div class="admin-badge">Admin Panel</div>
+      <div class="admin-logo">Ocean<span>Bank</span></div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:24px">Secure administrator access only</div>
+      <div id="admin-login-alert"></div>
+      <div class="form-group" style="text-align:left"><label>Username</label><input type="text" id="admin-user" value="admin"></div>
+      <div class="form-group" style="text-align:left"><label>Password</label><input type="password" id="admin-pass" placeholder="password"></div>
+      <button class="btn btn-navy btn-block" onclick="doAdminLogin()">Sign In to Admin Panel</button>
+      <div style="font-size:12px;color:var(--muted);margin-top:12px">Default: admin / 2000admin,</div>
+      <div style="margin-top:14px"><a class="form-link" onclick="showPage('public')">← Back to Customer Site</a></div>
+    </div>
+  </div>
+  <!-- Admin Dashboard -->
+  <div id="admin-dash" style="display:none">
+    <div class="admin-header">
+      <div class="admin-header-logo">Ocean<span>Bank</span></div>
+      <div class="admin-header-badge">🔐 Admin Dashboard</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="showPage('public')">Customer Site</button>
+        <button class="btn btn-outline btn-sm" onclick="adminLogout()">Logout</button>
+      </div>
+    </div>
+    <div class="admin-layout">
+      <div class="admin-sidebar">
+        <div class="admin-nav-label">Overview</div>
+        <div class="admin-nav-item active" onclick="showAdminTab(this,'ap-dashboard')">📊 Dashboard</div>
+        <div class="admin-nav-label">Accounts</div>
+        <div class="admin-nav-item" onclick="showAdminTab(this,'ap-pending')">⏳ Pending <span id="pending-badge" style="background:var(--gold);color:white;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700;display:none">0</span></div>
+        <div class="admin-nav-item" onclick="showAdminTab(this,'ap-accounts')">👥 All Accounts</div>
+        <div class="admin-nav-label">Operations</div>
+        <div class="admin-nav-item" onclick="showAdminTab(this,'ap-funds')">💰 Add / Adjust Funds</div>
+        <div class="admin-nav-item" onclick="showAdminTab(this,'ap-messages')">💬 Messages <span id="msg-badge" style="background:var(--red);color:white;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700;display:none">0</span></div>
+      </div>
+      <div class="admin-main">
+
+        <!-- Dashboard -->
+        <div id="ap-dashboard" class="admin-page active">
+          <div class="page-heading">Dashboard</div>
+          <div class="page-sub">Overview of all accounts and activity.</div>
+          <div class="stat-grid" id="admin-stats"></div>
+          <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--navy);margin-bottom:14px">Recent Applications</div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Type</th><th>Status</th><th>Applied</th><th>Action</th></tr></thead>
+              <tbody id="admin-recent-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pending -->
+        <div id="ap-pending" class="admin-page">
+          <div class="page-heading">Pending Approvals</div>
+          <div class="page-sub">Review and approve or reject new account applications.</div>
+          <div id="pending-list"></div>
+        </div>
+
+        <!-- All Accounts -->
+        <div id="ap-accounts" class="admin-page">
+          <div class="page-heading">All Accounts</div>
+          <div class="page-sub">Manage all customer accounts.</div>
+          <div style="margin-bottom:14px"><input type="text" id="acct-search" placeholder="🔍 Search by name, email or ID..." style="padding:9px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:13.5px;width:320px;outline:none" oninput="renderAllAccounts()"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Type</th><th>Balance</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+              <tbody id="all-accounts-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Funds -->
+        <div id="ap-funds" class="admin-page">
+          <div class="page-heading">Add / Adjust Funds</div>
+          <div class="page-sub">Credit or debit any customer account instantly.</div>
+          <div class="funds-panel">
+            <div id="funds-alert"></div>
+            <div class="form-group">
+              <label>Select Customer</label>
+              <select id="funds-user-select" onchange="showFundsUserInfo()">
+                <option value="">-- Choose a customer --</option>
+              </select>
+            </div>
+            <div id="funds-user-info" style="display:none;background:var(--off);border-radius:8px;padding:13px;margin-bottom:14px;font-size:13.5px"></div>
+            <div class="form-group">
+              <label>Transaction Type</label>
+              <select id="funds-type">
+                <option value="Credit">Credit (Add Funds)</option>
+                <option value="Debit">Debit (Remove Funds)</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Amount ($)</label><input type="number" id="funds-amount" placeholder="0.00" min="0.01" step="0.01"></div>
+            <div class="form-group"><label>Description / Note</label><input type="text" id="funds-desc" placeholder="e.g. Initial deposit, Salary credit..."></div>
+            <button class="btn btn-navy btn-block" onclick="applyFunds()">Apply Transaction</button>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="ap-messages" class="admin-page">
+          <div class="page-heading">Support Messages</div>
+          <div class="page-sub">Read and reply to customer messages.</div>
+          <div id="admin-messages-list"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Login Modal -->
+<div class="modal-overlay" id="modal-login" onclick="if(event.target===this)closeModal('modal-login')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-login')">×</button>
+    <div class="modal-title">Online Banking</div>
+    <div class="modal-sub">Sign in to your account</div>
+    <div id="login-alert"></div>
+    <div class="form-group"><label>Email Address</label><input type="email" id="login-email" placeholder="you@email.com"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+    <div class="form-links-row">
+      <span class="form-link">Forgot Password?</span>
+      <span class="form-link" onclick="closeModal('modal-login');openModal('modal-register')">Create Account</span>
+    </div>
+    <button class="btn btn-navy btn-block" onclick="doLogin()">Sign In</button>
+    <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted)">
+      Admin? <span class="form-link" onclick="closeModal('modal-login');showPage('admin')">Go to Admin Panel →</span>
+    </div>
+  </div>
+</div>
+
+<!-- Register Modal -->
+<div class="modal-overlay" id="modal-register" onclick="if(event.target===this)closeModal('modal-register')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-register')">×</button>
+    <div class="modal-title">Open an Account</div>
+    <div class="modal-sub">Fill in your details to get started.</div>
+    <div id="reg-alert"></div>
+    <div id="reg-form">
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="reg-first" placeholder="John"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="reg-last" placeholder="Doe"></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@email.com"></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="+1 234 567 8900"></div>
+      <div class="form-group"><label>Date of Birth</label><input type="date" id="reg-dob"></div>
+      <div class="form-group"><label>Account Type</label>
+        <select id="reg-type">
+          <option value="Personal">Personal Checking</option>
+          <option value="Savings">Savings Account</option>
+          <option value="Business">Small Business</option>
+          <option value="Commercial">Commercial</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Home Address</label><input type="text" id="reg-address" placeholder="123 Main St, City, State"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-pass" placeholder="Min. 8 characters"></div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" id="reg-pass2" placeholder="Repeat password"></div>
+      <button class="btn btn-navy btn-block" onclick="doRegister()">Generate OTP and Verify</button>
+      <div style="text-align:center;margin-top:12px;font-size:13px">
+        Already have an account? <span class="form-link" onclick="closeModal('modal-register');openModal('modal-login')">Sign In</span>
+      </div>
+    </div>
+    <div id="reg-otp-form" style="display:none">
+      <div class="otp-box">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Your Verification OTP Code</div>
+        <div class="otp-code" id="reg-otp-display">000000</div>
+        <div class="otp-hint">Enter this code below to verify and create your account</div>
+      </div>
+      <div class="form-group"><label>Enter OTP Code</label><input type="text" id="reg-otp-input" placeholder="000000" maxlength="6" class="otp-input"></div>
+      <button class="btn btn-navy btn-block" onclick="verifyRegOTP()">Verify and Create Account</button>
+      <div style="text-align:center;margin-top:10px">
+        <span class="form-link" onclick="document.getElementById('reg-otp-form').style.display='none';document.getElementById('reg-form').style.display='block'">← Back</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reply Modal -->
+<div class="modal-overlay" id="modal-reply" onclick="if(event.target===this)closeModal('modal-reply')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-reply')">×</button>
+    <div class="modal-title">Reply to Customer</div>
+    <div class="modal-sub" id="reply-label"></div>
+    <div class="reply-thread" id="reply-thread"></div>
+    <div id="reply-alert"></div>
+    <div class="form-group"><label>Your Reply</label><textarea id="reply-input" rows="4" placeholder="Type your response here..."></textarea></div>
+    <button class="btn btn-navy btn-block" onclick="sendAdminReply()">Send Reply</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATABASE
+// ============================================================
+var replyUserId = null;
+var currentOTP = '';
+var transferOTP = '';
+var transferData = null;
+
+function dbGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }
+function dbSet(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+function getUsers() { return dbGet('ob_users') || []; }
+function saveUsers(u) { dbSet('ob_users', u); }
+function getMsgs() { return dbGet('ob_msgs') || []; }
+function saveMsgs(m) { dbSet('ob_msgs', m); }
+function getNotifs() { return dbGet('ob_notifs') || []; }
+function saveNotifs(n) { dbSet('ob_notifs', n); }
+function getSession() { return dbGet('ob_session'); }
+function setSession(id) { dbSet('ob_session', id); }
+
+function genOTP() { return Math.floor(100000 + Math.random() * 900000).toString(); }
+function genAccNum() { return '00' + Math.floor(10000000 + Math.random() * 90000000); }
+function genRef() { return 'TXN' + Math.random().toString(36).substr(2,8).toUpperCase(); }
+function fmtMoney(n) { return '$' + (parseFloat(n)||0).toLocaleString('en-US', {minimumFractionDigits:2}); }
+function nowStr() { return new Date().toLocaleString(); }
+
+// ============================================================
+// PAGE ROUTING
+// ============================================================
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-' + page).classList.add('active');
+  if (page === 'admin') {
+    var dash = document.getElementById('admin-dash');
+    var login = document.getElementById('admin-login');
+    if (dash && login) {
+      dash.style.display = 'none';
+      login.style.display = 'flex';
+    }
+  }
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  var alertEl = document.getElementById(id.replace('modal-','') + '-alert');
+  if (alertEl) alertEl.innerHTML = '';
+}
+function showAlert(elId, msg, type) {
+  var el = document.getElementById(elId);
+  if (el) el.innerHTML = '<div class="alert alert-' + type + '">' + msg + '</div>';
+}
+
+// ============================================================
+// HERO SLIDER
+// ============================================================
+var slideIndex = 0;
+var slides = [
+  { tag: 'Personal Banking', title: 'Your Financial Needs in Focus', sub: 'Achieve your goals with comprehensive, personalized banking solutions.', bg: 'linear-gradient(135deg,#001f3f,#004060 50%,#003080)' },
+  { tag: 'Community First', title: 'Banking That Gives Back', sub: 'Every account supports local communities. Join thousands who trust OceanBank.', bg: 'linear-gradient(135deg,#014a34,#003050)' },
+  { tag: 'Small Business', title: 'Growth Unlocked', sub: 'Flexible banking with quick approvals, fast funding, and transparent pricing.', bg: 'linear-gradient(135deg,#2d1b5e,#003050)' }
+];
+function setSlide(n) {
+  slideIndex = n;
+  var s = slides[n];
+  var bg = document.getElementById('hero-bg');
+  var tag = document.getElementById('hero-tag');
+  var title = document.getElementById('hero-title');
+  var sub = document.getElementById('hero-sub');
+  if (bg) bg.style.background = s.bg;
+  if (tag) tag.textContent = s.tag;
+  if (title) title.textContent = s.title;
+  if (sub) sub.textContent = s.sub;
+  for (var i = 0; i < 3; i++) {
+    var dot = document.getElementById('dot-' + i);
+    if (dot) dot.className = 'hero-dot' + (i === n ? ' active' : '');
+  }
+}
+setInterval(function() { setSlide((slideIndex + 1) % 3); }, 5000);
+
+// ============================================================
+// REGISTER
+// ============================================================
+function doRegister() {
+  var first = document.getElementById('reg-first').value.trim();
+  var last = document.getElementById('reg-last').value.trim();
+  var email = document.getElementById('reg-email').value.trim().toLowerCase();
+  var phone = document.getElementById('reg-phone').value.trim();
+  var dob = document.getElementById('reg-dob').value;
+  var type = document.getElementById('reg-type').value;
+  var address = document.getElementById('reg-address').value.trim();
+  var pass = document.getElementById('reg-pass').value;
+  var pass2 = document.getElementById('reg-pass2').value;
+  if (!first||!last||!email||!phone||!dob||!address||!pass) return showAlert('reg-alert','Please fill in all fields.','err');
+  if (pass.length < 8) return showAlert('reg-alert','Password must be at least 8 characters.','err');
+  if (pass !== pass2) return showAlert('reg-alert','Passwords do not match.','err');
+  var users = getUsers();
+  if (users.find(function(u){return u.email===email;})) return showAlert('reg-alert','An account with this email already exists.','err');
+  currentOTP = genOTP();
+  document.getElementById('reg-otp-display').textContent = currentOTP;
+  document.getElementById('reg-form').style.display = 'none';
+  document.getElementById('reg-otp-form').style.display = 'block';
+  document.getElementById('reg-alert').innerHTML = '';
+}
+
+function verifyRegOTP() {
+  var entered = document.getElementById('reg-otp-input').value.trim();
+  if (!entered) return showAlert('reg-alert','Please enter the OTP code.','err');
+  if (entered !== currentOTP) return showAlert('reg-alert','Incorrect OTP. Please try again.','err');
+  var first = document.getElementById('reg-first').value.trim();
+  var last = document.getElementById('reg-last').value.trim();
+  var email = document.getElementById('reg-email').value.trim().toLowerCase();
+  var phone = document.getElementById('reg-phone').value.trim();
+  var dob = document.getElementById('reg-dob').value;
+  var type = document.getElementById('reg-type').value;
+  var address = document.getElementById('reg-address').value.trim();
+  var pass = document.getElementById('reg-pass').value;
+  var users = getUsers();
+  var newUser = {
+    id: 'OB' + Math.random().toString(36).substr(2,8).toUpperCase(),
+    firstName: first, lastName: last, email: email,
+    phone: phone, dob: dob, accountType: type, address: address,
+    password: pass, status: 'pending', balance: 0,
+    accountNumber: genAccNum(), transactions: [],
+    createdAt: new Date().toISOString()
+  };
+  users.push(newUser);
+  saveUsers(users);
+  showAlert('reg-alert','✅ Account created successfully! Pending admin approval. You can now log in.','ok');
+  setTimeout(function() {
+    closeModal('modal-register');
+    openModal('modal-login');
+    document.getElementById('reg-otp-form').style.display = 'none';
+    document.getElementById('reg-form').style.display = 'block';
+    document.getElementById('reg-otp-input').value = '';
+    document.getElementById('reg-alert').innerHTML = '';
+  }, 2500);
+}
+
+// ============================================================
+// LOGIN / LOGOUT
+// ============================================================
+function doLogin() {
+  var email = document.getElementById('login-email').value.trim().toLowerCase();
+  var pass = document.getElementById('login-pass').value;
+  if (!email || !pass) return showAlert('login-alert','Please enter your email and password.','err');
+  var users = getUsers();
+  var user = users.find(function(u) { return u.email === email && u.password === pass; });
+  if (!user) return showAlert('login-alert','Invalid email or password.','err');
+  setSession(user.id);
+  closeModal('modal-login');
+  loadDashboard(user.id);
+}
+
+function doLogout() {
+  setSession(null);
+  showPage('public');
+}
+
+// ============================================================
+// CUSTOMER DASHBOARD
+// ============================================================
+function loadDashboard(userId) {
+  var users = getUsers();
+  var user = users.find(function(u) { return u.id === userId; });
+  if (!user) return showPage('public');
+  showPage('dash');
+  refreshDashboard(user);
+}
+
+function refreshDashboard(user) {
+  if (!user) {
+    var uid = getSession();
+    if (!uid) return;
+    var users = getUsers();
+    user = users.find(function(u) { return u.id === uid; });
+    if (!user) return;
+  }
+  // Update sidebar
+  var av = document.getElementById('d-avatar');
+  if (av) av.textContent = user.firstName[0].toUpperCase();
+  var nm = document.getElementById('d-name');
+  if (nm) nm.textContent = user.firstName + ' ' + user.lastName;
+  var tp = document.getElementById('d-type');
+  if (tp) tp.textContent = user.accountType + ' Account';
+  var st = document.getElementById('d-status');
+  if (st) {
+    st.className = 'dash-status ' + (user.status==='active'?'status-active':user.status==='rejected'?'status-rejected':'status-pending');
+    st.textContent = user.status === 'active' ? '✅ Active' : user.status === 'rejected' ? '❌ Rejected' : '⏳ Pending';
+  }
+  // Overview
+  var gr = document.getElementById('d-greeting');
+  if (gr) gr.textContent = 'Welcome back, ' + user.firstName + '!';
+  var bal = document.getElementById('d-balance');
+  if (bal) bal.textContent = fmtMoney(user.balance);
+  var an = document.getElementById('d-accnum');
+  if (an) an.textContent = 'Account ' + user.accountNumber;
+  var at = document.getElementById('d-acctype');
+  if (at) at.textContent = user.accountType;
+  var ast = document.getElementById('d-accstatus');
+  if (ast) ast.textContent = user.status.charAt(0).toUpperCase() + user.status.slice(1);
+  var txns = user.transactions || [];
+  var tc = document.getElementById('d-txcount');
+  if (tc) tc.textContent = txns.length;
+  var ds = document.getElementById('d-since');
+  if (ds) ds.textContent = new Date(user.createdAt).toLocaleDateString();
+  var pn = document.getElementById('d-pending-note');
+  if (pn) pn.style.display = user.status === 'pending' ? 'block' : 'none';
+  var rn = document.getElementById('d-rejected-note');
+  if (rn) rn.style.display = user.status === 'rejected' ? 'block' : 'none';
+  // Recent transactions
+  var rt = document.getElementById('d-recent-txns');
+  if (rt) {
+    if (txns.length === 0) {
+      rt.innerHTML = '<div style="color:var(--muted);font-size:14px">No transactions yet.</div>';
+    } else {
+      var rows = [].concat(txns).reverse().slice(0,5).map(function(t) {
+        return '<tr><td style="font-size:12px">' + t.date + '</td><td>' + t.desc + '</td><td><span class="badge ' + (t.type==='Credit'?'badge-credit':'badge-debit') + '">' + t.type + '</span></td><td class="' + (t.type==='Credit'?'amount-credit':'amount-debit') + '">' + (t.type==='Credit'?'+':'-') + fmtMoney(t.amount) + '</td></tr>';
+      }).join('');
+      rt.innerHTML = '<table class="data-table"><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    }
+  }
+  // Full transactions
+  var tb = document.getElementById('txn-body');
+  if (tb) {
+    if (txns.length === 0) {
+      tb.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted)">No transactions yet.</td></tr>';
+    } else {
+      tb.innerHTML = [].concat(txns).reverse().map(function(t) {
+        return '<tr><td style="font-size:12px">' + t.date + '</td><td>' + t.desc + '</td><td><span class="badge ' + (t.type==='Credit'?'badge-credit':'badge-debit') + '">' + t.type + '</span></td><td class="' + (t.type==='Credit'?'amount-credit':'amount-debit') + '">' + (t.type==='Credit'?'+':'-') + fmtMoney(t.amount) + '</td><td>' + fmtMoney(t.balanceAfter) + '</td></tr>';
+      }).join('');
+    }
+  }
+  // Notifications
+  var notifs = getNotifs().filter(function(n) { return n.userId === user.id; }).reverse();
+  var unread = notifs.filter(function(n) { return !n.read; }).length;
+  var nl = document.getElementById('notif-list');
+  if (nl) {
+    if (notifs.length === 0) {
+      nl.innerHTML = '<div style="color:var(--muted);text-align:center;padding:20px;font-size:14px">No notifications yet.</div>';
+    } else {
+      nl.innerHTML = notifs.map(function(n,i) {
+        return '<div class="notif-item"><div style="flex:1"><div style="font-size:13.5px;line-height:1.5">' + n.message + '</div><div style="font-size:11.5px;color:var(--muted);margin-top:3px">' + n.date + '</div></div>' + (!n.read ? '<div class="notif-dot"></div>' : '') + '</div>';
+      }).join('');
+    }
+  }
+  // Mark notifs read
+  var allNotifs = getNotifs().map(function(n) { return n.userId===user.id ? Object.assign({},n,{read:true}) : n; });
+  saveNotifs(allNotifs);
+  // Messages
+  var msgs = getMsgs().filter(function(m) { return m.userId === user.id; });
+  var mt = document.getElementById('cust-msg-thread');
+  if (mt) {
+    if (msgs.length === 0) {
+      mt.innerHTML = '<div style="color:var(--muted);font-size:14px;text-align:center;padding:14px">No messages yet. Send us one below!</div>';
+    } else {
+      mt.innerHTML = msgs.map(function(m) {
+        return '<div class="msg-row ' + (m.from==='admin'?'admin':'customer') + '"><div class="msg-bubble from-' + m.from + '">' + m.text + '</div><div class="msg-meta">' + (m.from==='admin'?'OceanBank Support':'You') + ' · ' + m.date + '</div></div>';
+      }).join('');
+      mt.scrollTop = mt.scrollHeight;
+    }
+  }
+  // Profile
+  var pg = document.getElementById('profile-grid');
+  if (pg) {
+    pg.innerHTML = [
+      ['Full Name', user.firstName + ' ' + user.lastName],
+      ['Email', user.email], ['Phone', user.phone], ['Date of Birth', user.dob],
+      ['Account Type', user.accountType], ['Account Number', user.accountNumber],
+      ['Address', user.address], ['Account ID', user.id],
+      ['Member Since', new Date(user.createdAt).toLocaleDateString()]
+    ].map(function(f) {
+      return '<div class="profile-field"><div class="pf-label">' + f[0] + '</div><div class="pf-value">' + f[1] + '</div></div>';
+    }).join('');
+  }
+  var up = document.getElementById('up-phone');
+  if (up) up.value = user.phone || '';
+  var ua = document.getElementById('up-addr');
+  if (ua) ua.value = user.address || '';
+}
+
+function showDashTab(el, tabId) {
+  document.querySelectorAll('.dash-nav-item').forEach(function(i) { i.classList.remove('active'); });
+  document.querySelectorAll('.dash-section').forEach(function(s) { s.classList.remove('active'); });
+  el.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+  // Refresh data when switching tabs
+  var uid = getSession();
+  if (uid) {
+    var users = getUsers();
+    var user = users.find(function(u) { return u.id === uid; });
+    if (user) refreshDashboard(user);
+  }
+}
+
+// ============================================================
+// TRANSFER
+// ============================================================
+function initiateTransfer() {
+  var uid = getSession();
+  var users = getUsers();
+  var user = users.find(function(u) { return u.id === uid; });
+  if (!user || user.status !== 'active') return showAlert('tx-alert','Your account must be active to make transfers.','err');
+  var toAcc = document.getElementById('tx-to-acc').value.trim();
+  var toName = document.getElementById('tx-to-name').value.trim();
+  var amount = parseFloat(document.getElementById('tx-amount').value);
+  var desc = document.getElementById('tx-desc').value.trim();
+  if (!toAcc || !toName || !amount) return showAlert('tx-alert','Please fill in all fields.','err');
+  if (amount <= 0) return showAlert('tx-alert','Please enter a valid amount.','err');
+  if (amount > user.balance) return showAlert('tx-alert','Insufficient balance.','err');
+  transferOTP = genOTP();
+  transferData = { toAcc: toAcc, toName: toName, amount: amount, desc: desc || 'Transfer' };
+  document.getElementById('tx-otp-display').textContent = transferOTP;
+  document.getElementById('tx-form').style.display = 'none';
+  document.getElementById('tx-otp-form').style.display = 'block';
+  document.getElementById('tx-alert').innerHTML = '';
+}
+
+function confirmTransfer() {
+  var entered = document.getElementById('tx-otp-input').value.trim();
+  if (!entered) return showAlert('tx-alert','Please enter the OTP code.','err');
+  if (entered !== transferOTP) return showAlert('tx-alert','Incorrect OTP. Please try again.','err');
+  var uid = getSession();
+  var users = getUsers();
+  var idx = users.findIndex(function(u) { return u.id === uid; });
+  if (idx < 0) return;
+  var newBal = Math.round((users[idx].balance - transferData.amount) * 100) / 100;
+  var ref = genRef();
+  users[idx].balance = newBal;
+  users[idx].transactions.push({ id: ref, date: nowStr(), desc: transferData.desc, type: 'Debit', amount: transferData.amount, balanceAfter: newBal });
+  // Credit recipient if internal
+  var recIdx = users.findIndex(function(u) { return u.accountNumber === transferData.toAcc; });
+  if (recIdx >= 0) {
+    var recBal = Math.round((users[recIdx].balance + transferData.amount) * 100) / 100;
+    users[recIdx].balance = recBal;
+    users[recIdx].transactions.push({ id: genRef(), date: nowStr(), desc: 'Transfer from ' + users[idx].firstName + ' ' + users[idx].lastName, type: 'Credit', amount: transferData.amount, balanceAfter: recBal });
+    var ns2 = getNotifs();
+    ns2.push({ userId: users[recIdx].id, message: 'You received ' + fmtMoney(transferData.amount) + ' from ' + users[idx].firstName + ' ' + users[idx].lastName, date: nowStr(), read: false });
+    saveNotifs(ns2);
+  }
+  saveUsers(users);
+  var ns = getNotifs();
+  ns.push({ userId: uid, message: 'Transfer of ' + fmtMoney(transferData.amount) + ' to ' + transferData.toName + ' (' + transferData.toAcc + ') successful. Ref: ' + ref, date: nowStr(), read: false });
+  saveNotifs(ns);
+  showAlert('tx-alert', '✅ Transfer successful! Reference: ' + ref + '. New balance: ' + fmtMoney(newBal), 'ok');
+  document.getElementById('tx-otp-input').value = '';
+  document.getElementById('tx-otp-form').style.display = 'none';
+  document.getElementById('tx-form').style.display = 'block';
+  document.getElementById('tx-to-acc').value = '';
+  document.getElementById('tx-to-name').value = '';
+  document.getElementById('tx-amount').value = '';
+  document.getElementById('tx-desc').value = '';
+  setTimeout(function() { document.getElementById('tx-alert').innerHTML = ''; refreshDashboard(); }, 2000);
+}
+
+function cancelTransfer() {
+  document.getElementById('tx-otp-form').style.display = 'none';
+  document.getElementById('tx-form').style.display = 'block';
+  document.getElementById('tx-alert').innerHTML = '';
+}
+
+function sendCustomerMessage() {
+  var uid = getSession();
+  var text = document.getElementById('cust-msg-input').value.trim();
+  if (!text) return;
+  var ms = getMsgs();
+  ms.push({ id: 'm' + Date.now(), userId: uid, from: 'customer', text: text, date: nowStr(), read: false });
+  saveMsgs(ms);
+  document.getElementById('cust-msg-input').value = '';
+  refreshDashboard();
+}
+
+function updateProfile() {
+  var uid = getSession();
+  var users = getUsers();
+  var idx = users.findIndex(function(u) { return u.id === uid; });
+  if (idx < 0) return;
+  var phone = document.getElementById('up-phone').value.trim();
+  var addr = document.getElementById('up-addr').value.trim();
+  if (phone) users[idx].phone = phone;
+  if (addr) users[idx].address = addr;
+  saveUsers(users);
+  showAlert('profile-alert', '✅ Profile updated successfully!', 'ok');
+  refreshDashboard();
+}
+
+// ============================================================
+// ADMIN
+// ============================================================
+function doAdminLogin() {
+  var user = document.getElementById('admin-user').value;
+  var pass = document.getElementById('admin-pass').value;
+  if (user === 'admin' && pass === '2000admin,') {
+    document.getElementById('admin-login').style.display = 'none';
+    document.getElementById('admin-dash').style.display = 'block';
+    renderAdminDashboard();
+  } else {
+    showAlert('admin-login-alert', 'Invalid credentials. Try: admin / 2000admin,', 'err');
+  }
+}
+
+function adminLogout() {
+  document.getElementById('admin-dash').style.display = 'none';
+  document.getElementById('admin-login').style.display = 'flex';
+  showPage('public');
+}
+
+function showAdminTab(el, tabId) {
+  document.querySelectorAll('.admin-nav-item').forEach(function(i) { i.classList.remove('active'); });
+  document.querySelectorAll('.admin-page').forEach(function(p) { p.classList.remove('active'); });
+  el.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+  if (tabId === 'ap-dashboard') renderAdminDashboard();
+  if (tabId === 'ap-pending') renderPending();
+  if (tabId === 'ap-accounts') renderAllAccounts();
+  if (tabId === 'ap-funds') renderFundsDropdown();
+  if (tabId === 'ap-messages') renderAdminMessages();
+}
+
+function badgeHtml(status) {
+  var map = { active: 'badge-active', rejected: 'badge-rejected', pending: 'badge-pending' };
+  var labels = { active: '✅ Active', rejected: '❌ Rejected', pending: '⏳ Pending' };
+  return '<span class="badge ' + (map[status]||'badge-pending') + '">' + (labels[status]||'Pending') + '</span>';
+}
+
+function renderAdminDashboard() {
+  var users = getUsers();
+  var pending = users.filter(function(u) { return u.status === 'pending'; });
+  var active = users.filter(function(u) { return u.status === 'active'; });
+  var totalBal = users.reduce(function(s,u) { return s + (u.balance||0); }, 0);
+  var msgs = getMsgs();
+  var unreadMsgs = msgs.filter(function(m) { return m.from==='customer' && !m.read; }).length;
+  // Stats
+  var statsEl = document.getElementById('admin-stats');
+  if (statsEl) {
+    statsEl.innerHTML = [
+      ['Total Accounts', users.length, 'var(--navy)'],
+      ['Active', active.length, 'var(--green)'],
+      ['Pending', pending.length, 'var(--gold)'],
+      ['Total Deposits', fmtMoney(totalBal), 'var(--teal)']
+    ].map(function(s) {
+      return '<div class="stat-card"><div class="stat-label">' + s[0] + '</div><div class="stat-value" style="color:' + s[2] + ';font-size:' + (s[0]==='Total Deposits'?'18px':'22px') + '">' + s[1] + '</div></div>';
+    }).join('');
+  }
+  // Badges
+  var pb = document.getElementById('pending-badge');
+  if (pb) { pb.textContent = pending.length; pb.style.display = pending.length > 0 ? 'inline' : 'none'; }
+  var mb = document.getElementById('msg-badge');
+  if (mb) { mb.textContent = unreadMsgs; mb.style.display = unreadMsgs > 0 ? 'inline' : 'none'; }
+  // Recent table
+  var tbl = document.getElementById('admin-recent-table');
+  if (tbl) {
+    var recent = [].concat(users).reverse().slice(0,8);
+    if (recent.length === 0) {
+      tbl.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:22px;color:var(--muted)">No accounts yet.</td></tr>';
+    } else {
+      tbl.innerHTML = recent.map(function(u) {
+        return '<tr><td><strong>' + u.firstName + ' ' + u.lastName + '</strong></td><td style="font-size:12.5px;color:var(--muted)">' + u.email + '</td><td>' + u.accountType + '</td><td>' + badgeHtml(u.status) + '</td><td style="font-size:12px;color:var(--muted)">' + new Date(u.createdAt).toLocaleDateString() + '</td><td style="white-space:nowrap">' +
+          (u.status === 'pending' ?
+            '<button class="btn btn-green btn-sm" style="margin-right:4px" onclick="approveUser('' + u.id + '')">✓ Approve</button><button class="btn btn-red btn-sm" onclick="rejectUser('' + u.id + '')">✗ Reject</button>' :
+            '<span style="font-size:12px;color:var(--muted)">Processed</span>') +
+          '</td></tr>';
+      }).join('');
+    }
+  }
+}
+
+function renderPending() {
+  var pending = getUsers().filter(function(u) { return u.status === 'pending'; });
+  var el = document.getElementById('pending-list');
+  if (!el) return;
+  if (pending.length === 0) {
+    el.innerHTML = '<div class="alert alert-ok">✅ No pending applications — all caught up!</div>';
+    return;
+  }
+  el.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Type</th><th>DOB</th><th>Address</th><th>Applied</th><th>Actions</th></tr></thead><tbody>' +
+    pending.map(function(u) {
+      return '<tr><td><strong>' + u.firstName + ' ' + u.lastName + '</strong><br><span style="font-size:11px;color:var(--muted)">' + u.id + '</span></td><td>' + u.email + '</td><td>' + u.phone + '</td><td>' + u.accountType + '</td><td>' + u.dob + '</td><td style="font-size:12px">' + u.address + '</td><td style="font-size:12px;color:var(--muted)">' + new Date(u.createdAt).toLocaleDateString() + '</td><td style="white-space:nowrap"><button class="btn btn-green btn-sm" style="margin-right:4px" onclick="approveUser('' + u.id + '')">✓ Approve</button><button class="btn btn-red btn-sm" onclick="rejectUser('' + u.id + '')">✗ Reject</button></td></tr>';
+    }).join('') +
+    '</tbody></table></div>';
+}
+
+function renderAllAccounts() {
+  var q = (document.getElementById('acct-search') && document.getElementById('acct-search').value || '').toLowerCase();
+  var users = getUsers().filter(function(u) { return !q || (u.firstName+' '+u.lastName+u.email+u.id).toLowerCase().indexOf(q) >= 0; });
+  var tbl = document.getElementById('all-accounts-table');
+  if (!tbl) return;
+  if (users.length === 0) {
+    tbl.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--muted)">No accounts found.</td></tr>';
+    return;
+  }
+  tbl.innerHTML = users.map(function(u) {
+    return '<tr><td style="font-size:11.5px;color:var(--muted)">' + u.id + '</td><td><strong>' + u.firstName + ' ' + u.lastName + '</strong></td><td style="font-size:12.5px">' + u.email + '</td><td>' + u.accountType + '</td><td style="font-weight:700;color:var(--navy)">' + fmtMoney(u.balance) + '</td><td>' + badgeHtml(u.status) + '</td><td style="font-size:12px;color:var(--muted)">' + new Date(u.createdAt).toLocaleDateString() + '</td><td style="white-space:nowrap;display:flex;gap:4px">' +
+      (u.status === 'pending' ? '<button class="btn btn-green btn-sm" onclick="approveUser('' + u.id + '')">Approve</button>' : '') +
+      '<button class="btn btn-grey btn-sm" onclick="deleteUser('' + u.id + '')">Delete</button>' +
+      '</td></tr>';
+  }).join('');
+}
+
+function approveUser(id) {
+  var users = getUsers();
+  var idx = users.findIndex(function(u) { return u.id === id; });
+  if (idx < 0) return;
+  users[idx].status = 'active';
+  saveUsers(users);
+  var ns = getNotifs();
+  ns.push({ userId: id, message: '🎉 Your OceanBank account has been approved and is now active! Account Number: ' + users[idx].accountNumber, date: nowStr(), read: false });
+  saveNotifs(ns);
+  alert('✅ Account approved for ' + users[idx].firstName + ' ' + users[idx].lastName + '
+
+Account Number: ' + users[idx].accountNumber + '
+
+The customer has been notified.');
+  renderAdminDashboard(); renderPending(); renderAllAccounts();
+}
+
+function rejectUser(id) {
+  if (!confirm('Are you sure you want to reject this application?')) return;
+  var users = getUsers();
+  var idx = users.findIndex(function(u) { return u.id === id; });
+  if (idx < 0) return;
+  users[idx].status = 'rejected';
+  saveUsers(users);
+  var ns = getNotifs();
+  ns.push({ userId: id, message: 'Your account application was not approved. Please contact support for assistance.', date: nowStr(), read: false });
+  saveNotifs(ns);
+  renderAdminDashboard(); renderPending(); renderAllAccounts();
+}
+
+function deleteUser(id) {
+  if (!confirm('Delete this account permanently? This cannot be undone.')) return;
+  saveUsers(getUsers().filter(function(u) { return u.id !== id; }));
+  renderAllAccounts(); renderAdminDashboard();
+}
+
+function renderFundsDropdown() {
+  var active = getUsers().filter(function(u) { return u.status === 'active'; });
+  var sel = document.getElementById('funds-user-select');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- Choose a customer --</option>' +
+    active.map(function(u) { return '<option value="' + u.id + '">' + u.firstName + ' ' + u.lastName + ' — ' + u.accountType + ' (' + u.accountNumber + ')</option>'; }).join('');
+  document.getElementById('funds-user-info').style.display = 'none';
+  document.getElementById('funds-alert').innerHTML = '';
+}
+
+function showFundsUserInfo() {
+  var id = document.getElementById('funds-user-select').value;
+  var box = document.getElementById('funds-user-info');
+  if (!id) { box.style.display = 'none'; return; }
+  var user = getUsers().find(function(u) { return u.id === id; });
+  if (!user) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:2px">Customer</div><div style="font-weight:600">' + user.firstName + ' ' + user.lastName + '</div></div><div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:2px">Current Balance</div><div style="font-size:22px;font-weight:700;color:var(--teal)">' + fmtMoney(user.balance) + '</div></div></div>';
+}
+
+function applyFunds() {
+  var id = document.getElementById('funds-user-select').value;
+  var type = document.getElementById('funds-type').value;
+  var amount = parseFloat(document.getElementById('funds-amount').value);
+  var desc = document.getElementById('funds-desc').value.trim() || (type + ' by Admin');
+  if (!id) return showAlert('funds-alert', 'Please select a customer.', 'err');
+  if (!amount || amount <= 0) return showAlert('funds-alert', 'Please enter a valid amount.', 'err');
+  var users = getUsers();
+  var idx = users.findIndex(function(u) { return u.id === id; });
+  if (idx < 0) return;
+  if (type === 'Debit' && amount > users[idx].balance) return showAlert('funds-alert', 'Amount exceeds current balance.', 'err');
+  var newBal = type === 'Credit' ?
+    Math.round((users[idx].balance + amount) * 100) / 100 :
+    Math.round((users[idx].balance - amount) * 100) / 100;
+  var ref = genRef();
+  users[idx].balance = newBal;
+  users[idx].transactions = users[idx].transactions || [];
+  users[idx].transactions.push({ id: ref, date: nowStr(), desc: desc, type: type, amount: amount, balanceAfter: newBal });
+  saveUsers(users);
+  var ns = getNotifs();
+  ns.push({ userId: id, message: type + ' of ' + fmtMoney(amount) + ' applied to your account. New balance: ' + fmtMoney(newBal) + '. Ref: ' + ref, date: nowStr(), read: false });
+  saveNotifs(ns);
+  showAlert('funds-alert', '✅ ' + fmtMoney(amount) + ' ' + type + ' applied successfully! New balance: ' + fmtMoney(newBal), 'ok');
+  document.getElementById('funds-amount').value = '';
+  document.getElementById('funds-desc').value = '';
+  showFundsUserInfo();
+  renderAdminDashboard();
+}
+
+function renderAdminMessages() {
+  var msgs = getMsgs();
+  var users = getUsers();
+  var threads = {};
+  msgs.forEach(function(m) { if (!threads[m.userId]) threads[m.userId] = []; threads[m.userId].push(m); });
+  var el = document.getElementById('admin-messages-list');
+  if (!el) return;
+  var keys = Object.keys(threads);
+  if (keys.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);padding:20px;font-size:14px">No messages yet.</div>';
+    return;
+  }
+  var totalUnread = msgs.filter(function(m) { return m.from==='customer' && !m.read; }).length;
+  var mb = document.getElementById('msg-badge');
+  if (mb) { mb.textContent = totalUnread; mb.style.display = totalUnread > 0 ? 'inline' : 'none'; }
+  el.innerHTML = keys.reverse().map(function(uid) {
+    var thread = threads[uid];
+    var last = thread[thread.length-1];
+    var user = users.find(function(u) { return u.id === uid; });
+    var name = user ? user.firstName + ' ' + user.lastName : 'Unknown';
+    var unread = thread.filter(function(m) { return m.from==='customer' && !m.read; }).length;
+    return '<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px"><div><span style="font-weight:700;font-size:14px;color:var(--navy)">' + name + '</span>' +
+      (unread > 0 ? '<span style="background:var(--red);color:white;font-size:10px;padding:1px 7px;border-radius:10px;margin-left:6px;font-weight:700">' + unread + ' new</span>' : '') +
+      '<div style="font-size:12px;color:var(--muted)">' + (user?user.email:'') + '</div></div><div style="font-size:12px;color:var(--muted)">' + last.date + '</div></div>' +
+      '<div style="font-size:13.5px;color:var(--text);margin-bottom:12px">' + last.text + '</div>' +
+      '<div class="reply-thread" style="max-height:140px">' +
+      thread.slice(-3).map(function(m) {
+        return '<div class="msg-row ' + (m.from==='admin'?'admin':'customer') + '"><div class="msg-bubble from-' + m.from + '">' + m.text + '</div><div class="msg-meta">' + (m.from==='admin'?'You':'Customer') + ' · ' + m.date + '</div></div>';
+      }).join('') +
+      '</div><div style="display:flex;gap:8px;margin-top:12px">' +
+      '<button class="btn btn-navy btn-sm" onclick="openReplyModal('' + uid + '','' + name.replace(/'/g,"\'") + '')">Reply</button>' +
+      '<button class="btn btn-grey btn-sm" onclick="markAllRead('' + uid + '')">Mark Read</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+function openReplyModal(userId, name) {
+  replyUserId = userId;
+  document.getElementById('reply-label').textContent = 'Replying to: ' + name;
+  document.getElementById('reply-input').value = '';
+  document.getElementById('reply-alert').innerHTML = '';
+  var msgs = getMsgs().filter(function(m) { return m.userId === userId; });
+  var thread = document.getElementById('reply-thread');
+  thread.innerHTML = msgs.map(function(m) {
+    return '<div class="msg-row ' + (m.from==='admin'?'admin':'customer') + '"><div class="msg-bubble from-' + m.from + '">' + m.text + '</div><div class="msg-meta">' + (m.from==='admin'?'You (Admin)':'Customer') + ' · ' + m.date + '</div></div>';
+  }).join('');
+  thread.scrollTop = thread.scrollHeight;
+  openModal('modal-reply');
+  markAllRead(userId);
+}
+
+function sendAdminReply() {
+  var text = document.getElementById('reply-input').value.trim();
+  if (!text) return showAlert('reply-alert','Please type a reply.','err');
+  var ms = getMsgs();
+  ms.push({ id: 'm'+Date.now(), userId: replyUserId, from: 'admin', text: text, date: nowStr(), read: true });
+  saveMsgs(ms);
+  var ns = getNotifs();
+  ns.push({ userId: replyUserId, message: 'Support replied: "' + text.substring(0,60) + (text.length>60?'...':'') + '"', date: nowStr(), read: false });
+  saveNotifs(ns);
+  showAlert('reply-alert','✅ Reply sent successfully!','ok');
+  document.getElementById('reply-input').value = '';
+  setTimeout(function() { closeModal('modal-reply'); renderAdminMessages(); }, 1200);
+}
+
+function markAllRead(userId) {
+  var ms = getMsgs().map(function(m) { return m.userId===userId && m.from==='customer' ? Object.assign({},m,{read:true}) : m; });
+  saveMsgs(ms);
+  renderAdminMessages();
+}
+
+// ============================================================
+// AUTO LOGIN ON PAGE LOAD
+// ============================================================
+window.addEventListener('load', function() {
+  var sid = getSession();
+  if (sid) {
+    var users = getUsers();
+    var user = users.find(function(u) { return u.id === sid; });
+    if (user) { loadDashboard(user.id); }
+  }
+});
+</script>
+</body>
+</html>
